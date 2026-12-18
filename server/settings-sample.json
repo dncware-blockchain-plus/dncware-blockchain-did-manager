@@ -1,0 +1,44 @@
+{
+    "MAX_AGE_SESSION": 3600000,
+    "ORIGIN": "https://your-server.example.com",
+    "EX_ORIGINS": [
+        "https://your-external-app.example.com"
+    ],
+    "IDPS": {
+        "entraid": {
+            "server": "https://login.microsoftonline.com/{tenant-id}/v2.0",
+            "client_id": "your-client-id",
+            "client_secret": "your-client-secret",
+            "login_callback": "/oidc/entraid/callback",
+            "logout_callback": "/oidc/entraid/logout-callback",
+            "scope": "openid profile email",
+            "uid_param": "email name",
+            "gid_key": "",
+            "gid_param": "",
+            "display_name": "Microsoft Entra IDでログイン",
+            "icon": "bi-microsoft",
+            "auto_create_uid": true
+        }
+    },
+    "CHAIN_ID": "your-chain-id",
+    "PEERS": {
+        "p00000000": "https://peer1.example.com",
+        "p00000001": "https://peer2.example.com"
+    },
+    "WALLET": {
+        "version": "3.0",
+        "name": "your-wallet-name",
+        "encrypted": "your-encrypted-wallet-data",
+        "salt": "your-wallet-salt"
+    },
+    "WALLET_PASSWORD": "your-wallet-password",
+    "DOMAIN": "your-domain-id",
+    "BLOCKCHAIN_TX_DEADLINE": 604800000,
+    "BLOCKCHAIN_CONNECTION_RETRY_MS": 1000,
+    "BLOCKCHAIN_OPERATION_RETRY_MS": 1000,
+    "PREPARED_TRANSACTION_SLOTS": 10,
+    "RDBMS_CONFIG": {
+        "host": "/var/run/postgresql",
+        "database": "didmanager"
+    }
+}

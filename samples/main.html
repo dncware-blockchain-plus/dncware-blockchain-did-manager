@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>DID Manager Test Application</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; color: #333; }
+        h1 { margin: 0 0 16px; font-size: 1.5rem; }
+        h2 { font-size: 1.1rem; margin: 0 0 12px; color: #555; }
+        .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .toolbar button { padding: 6px 16px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; }
+        .toolbar button:hover { background: #eee; }
+        .toolbar button:disabled { cursor: not-allowed; opacity: 0.55; }
+        .toolbar .btn-logout { color: #c00; border-color: #c00; }
+        .toolbar .btn-logout:disabled { color: #6c757d; border-color: #adb5bd; background: #e9ecef; }
+        .toolbar .btn-run-all { background: #0078d4; color: #fff; border-color: #0078d4; }
+        .toolbar .btn-run-all:hover { background: #106ebe; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        @media (max-width: 800px) { .info-grid { grid-template-columns: 1fr; } }
+        .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+        .card pre { margin: 0; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow: auto; }
+        .test-list { display: flex; flex-direction: column; gap: 12px; }
+        .test-item { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; }
+        .test-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .test-header button { padding: 3px 12px; font-size: 0.85rem; border: 1px solid #0078d4; color: #0078d4; background: #fff; border-radius: 4px; cursor: pointer; }
+        .test-header button:hover { background: #e8f0fe; }
+        .test-name { font-weight: 600; font-size: 0.95rem; }
+        .test-desc { font-size: 0.8rem; color: #888; margin-bottom: 6px; }
+        .test-status { font-size: 0.8rem; font-weight: 600; margin-left: auto; }
+        .status-pass { color: #2e7d32; }
+        .status-fail { color: #c62828; }
+        .status-running { color: #ef6c00; }
+        .test-result { margin-top: 6px; }
+        .test-result pre { margin: 0; font-size: 0.8rem; background: #f9f9f9; padding: 8px; border-radius: 4px; max-height: 160px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+        #summary { font-size: 0.9rem; margin-top: 16px; padding: 12px; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>DID Manager - Test Application</h1>
+        <div class="toolbar">
+            <button type="button" class="btn-run-all" id="btn-run-all" disabled>すべて実行</button>
+            <button type="button" id="btn-unlock">ウォレットをアンロック</button>
+            <button type="button" class="btn-logout" id="btn-logout" disabled>ログアウト</button>
+        </div>
+        <div class="info-grid">
+            <section class="card">
+                <h2>Account</h2>
+                <pre id="info-account">-</pre>
+            </section>
+            <section class="card">
+                <h2>UserInfo (OIDC)</h2>
+                <pre id="info-userinfo">-</pre>
+            </section>
+        </div>
+        <h2>機能テスト</h2>
+        <div class="test-list" id="test-list"></div>
+        <div id="summary"></div>
+    </main>
+
+    <script type="module">
+        const WALLET_ORIGIN = 'https://did.example.com';
+        const { default: wallet_init } = await import(`${WALLET_ORIGIN}/dist/wallet-client.mjs`);
+
+        var wallet = await wallet_init(WALLET_ORIGIN);
+        var account;
+        var unlockButton = document.getElementById('btn-unlock');
+        var runAllButton = document.getElementById('btn-run-all');
+        var logoutButton = document.getElementById('btn-logout');
+        var testListEl = document.getElementById('test-list');
+
+        logoutButton.onclick = async () => {
+            await wallet.logout({});
+            location.reload();
+        };
+
+        async function openWallet() {
+            unlockButton.disabled = true;
+            try {
+                await wallet.open();
+                account = await wallet.get_account();
+                document.getElementById('info-account').textContent = JSON.stringify(account, null, 2);
+                try {
+                    var userinfo = await wallet.get_userinfo();
+                    document.getElementById('info-userinfo').textContent = JSON.stringify(userinfo, null, 2);
+                    logoutButton.disabled = false;
+                } catch (error) {
+                    document.getElementById('info-userinfo').textContent = 'OIDCユーザー情報は利用できません。';
+                }
+                runAllButton.disabled = false;
+                document.querySelectorAll('#test-list button').forEach(button => button.disabled = false);
+                unlockButton.textContent = 'アンロック済み';
+            } catch (error) {
+                unlockButton.disabled = false;
+                document.getElementById('summary').textContent = error.message || String(error);
+            }
+        }
+
+        unlockButton.onclick = openWallet;
+
+        var tests = [
+            {
+                id: 'is_logged_in',
+                name: 'is_logged_in()',
+                desc: 'ログイン状態を確認する。',
+                run: async () => await wallet.is_logged_in(),
+            },
+            {
+                id: 'get_account',
+                name: 'get_account()',
+                desc: 'アカウント情報を取得。uid, did, address が含まれること。',
+                run: async () => {
+                    var result = await wallet.get_account();
+                    if (!result.uid) throw new Error('uid is missing');
+                    if (!result.did) throw new Error('did is missing');
+                    if (!result.address) throw new Error('address is missing');
+                    return result;
+                },
+            },
+            {
+                id: 'get_userinfo',
+                name: 'get_userinfo()',
+                desc: 'OIDC UserInfo を取得。op と userinfo が含まれること。',
+                run: async () => {
+                    var result = await wallet.get_userinfo();
+                    if (!result.op) throw new Error('op is missing');
+                    if (!result.userinfo) throw new Error('userinfo is missing');
+                    return result;
+                },
+            },
+            {
+                id: 'get_wallet',
+                name: 'get_wallet()',
+                desc: 'ウォレットのJSON文字列を取得。パース可能であること。',
+                run: async () => {
+                    var walletData = await wallet.get_wallet();
+                    var parsed = JSON.parse(walletData);
+                    if (!parsed.config) throw new Error('config is missing in wallet');
+                    if (!parsed.key) throw new Error('key is missing in wallet');
+                    return { config: parsed.config, key_type: typeof parsed.key, key_length: JSON.stringify(parsed.key).length };
+                },
+            },
+            {
+                id: 'c1query_dashboard',
+                name: 'call: c1query dashboard',
+                desc: 'ブロックチェーンのダッシュボード情報を取得。',
+                run: async () => {
+                    var result = await wallet.call('c1query', { type: 'dashboard' });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    return result.value;
+                },
+            },
+            {
+                id: 'c1query_a_user',
+                name: 'call: c1query a_user',
+                desc: 'ユーザー(自分自身)の情報を取得。',
+                run: async () => {
+                    var result = await wallet.call('c1query', { type: 'a_user', id: account.uid });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    return result.value;
+                },
+            },
+            {
+                id: 'c1query_a_wallet',
+                name: 'call: c1query a_wallet',
+                desc: 'ウォレットの登録情報を取得。userがuidと一致すること。',
+                run: async () => {
+                    var result = await wallet.call('c1query', { type: 'a_wallet' });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    var user = result.value?.user;
+                    var matchesUid = user === account.uid || (Array.isArray(user) && user[0] === account.uid);
+                    if (!matchesUid) throw new Error('wallet user does not match uid: ' + JSON.stringify(result.value));
+                    return result.value;
+                },
+            },
+            {
+                id: 'c1query_search',
+                name: 'call: c1query search',
+                desc: 'ドメイン内のオブジェクトを検索。',
+                run: async () => {
+                    var result = await wallet.call('c1query', { type: 'search', key: 'uid2gid@' + account.did.split(':')[3] });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    return result.value;
+                },
+            },
+            {
+                id: 'c1query_users',
+                name: 'call: c1query users',
+                desc: 'ドメイン内のユーザー一覧を取得。',
+                run: async () => {
+                    var domain = account.did.split(':')[3];
+                    var result = await wallet.call('c1query', { type: 'users', domain, limit: 10 });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    return result.value;
+                },
+            },
+            {
+                id: 'eval_default',
+                name: 'call: eval@default',
+                desc: 'eval@default で 1+2+3 を計算。結果が6であること。',
+                run: async () => {
+                    var result = await wallet.call('eval@default', { code: '1+2+3' });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    if (result.value !== 6) throw new Error('Expected 6, got ' + result.value);
+                    return result;
+                },
+            },
+            {
+                id: 'eval_json',
+                name: 'call: eval@default (JSON)',
+                desc: 'eval@default で JSON を返すコードを実行。',
+                run: async () => {
+                    var result = await wallet.call('eval@default', { code: 'JSON.stringify({hello:"world",ts:Date.now()})' });
+                    if (result.status !== 'ok') throw new Error('status is not ok: ' + JSON.stringify(result));
+                    var parsed = JSON.parse(result.value);
+                    if (parsed.hello !== 'world') throw new Error('Unexpected result: ' + result.value);
+                    return { status: result.status, parsed };
+                },
+            },
+        ];
+
+        for (var test of tests) {
+            var item = document.createElement('div');
+            item.className = 'test-item';
+            item.id = 'test-' + test.id;
+            item.innerHTML = `
+                <div class="test-header">
+                    <button type="button" data-id="${test.id}" disabled>実行</button>
+                    <span class="test-name">${test.name}</span>
+                    <span class="test-status" id="status-${test.id}"></span>
+                </div>
+                <div class="test-desc">${test.desc}</div>
+                <div class="test-result"><pre id="result-${test.id}">-</pre></div>
+            `;
+            testListEl.appendChild(item);
+        }
+
+        testListEl.addEventListener('click', async event => {
+            if (event.target.tagName !== 'BUTTON') return;
+            var test = tests.find(value => value.id === event.target.dataset.id);
+            if (test) await runTest(test);
+        });
+
+        runAllButton.onclick = async event => {
+            var button = event.currentTarget;
+            button.disabled = true;
+            var pass = 0;
+            var fail = 0;
+            try {
+                for (var test of tests) {
+                    if (await runTest(test)) pass++; else fail++;
+                }
+            } finally {
+                button.disabled = false;
+            }
+            document.getElementById('summary').innerHTML =
+                `<strong>結果:</strong> ${pass + fail} テスト中 ` +
+                `<span class="status-pass">${pass} PASS</span>` +
+                (fail > 0 ? ` / <span class="status-fail">${fail} FAIL</span>` : '') +
+                ` (${new Date().toLocaleTimeString()})`;
+        };
+
+        async function runTest(test) {
+            var status = document.getElementById('status-' + test.id);
+            var result = document.getElementById('result-' + test.id);
+            status.className = 'test-status status-running';
+            status.textContent = '実行中...';
+            result.textContent = '';
+            try {
+                var value = await test.run();
+                status.className = 'test-status status-pass';
+                status.textContent = 'PASS';
+                result.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+                return true;
+            } catch (error) {
+                status.className = 'test-status status-fail';
+                status.textContent = 'FAIL';
+                result.textContent = error.message || String(error);
+                return false;
+            }
+        }
+
+        if (await wallet.is_logged_in()) await openWallet();
+    </script>
+</body>
+</html>

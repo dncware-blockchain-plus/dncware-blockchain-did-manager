@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ログアウト - DNCWARE Blockchain+ DID Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" integrity="sha256-zRgmWB5PK4CvTx4FiXsxbHaYRBBjz/rvu97sOC7kzXI=" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha256-pdY4ejLKO67E0CM2tbPtq1DJ3VGDVVdqAR6j3ZwdiE4=" crossorigin>
+    
+    <style>
+        :root {
+            --dnc-brand: #51458f;
+            --dnc-brand-hover: #403671;
+            --dnc-indigo: #405b91;
+            --dnc-teal: #226970;
+            --dnc-teal-soft: #e9f3f2;
+            --dnc-text: #212529;
+            --dnc-muted: #5f6368;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .logout-container {
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .logout-card {
+            background: rgba(250, 249, 252, 0.97);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 20px;
+            box-shadow: 0 18px 48px rgba(32, 27, 52, 0.16);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .logout-icon {
+            width: 60px;
+            height: 60px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 22px;
+            border-radius: 12px;
+            color: var(--dnc-teal);
+            background: var(--dnc-teal-soft);
+            font-size: 1.5rem;
+            animation: checkmark 0.4s ease-out;
+        }
+        
+        @keyframes checkmark {
+            0% {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .logout-title {
+            color: var(--dnc-brand);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .logout-message {
+            color: var(--dnc-muted);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .login-btn {
+            min-height: 48px;
+            background: var(--dnc-brand);
+            border: 1px solid var(--dnc-brand);
+            color: #ffffff;
+            padding: 11px 18px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 9px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(32, 27, 52, 0.08);
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-1px);
+            color: #ffffff;
+            background: var(--dnc-brand-hover);
+            border-color: var(--dnc-brand-hover);
+            box-shadow: 0 5px 12px rgba(32, 27, 52, 0.14);
+            text-decoration: none;
+        }
+
+        .login-btn:focus-visible {
+            outline: 3px solid var(--dnc-brand);
+            outline-offset: 3px;
+        }
+        
+        .footer-text {
+            color: var(--dnc-muted);
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logout-icon {
+                animation: none;
+            }
+            .login-btn {
+                transition: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="/dist/dnc-ui.css">
+</head>
+
+<body>
+    <div class="logout-container d-flex align-items-center justify-content-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="card logout-card">
+                        <div class="card-body p-5 text-center">
+                            <div class="logout-icon">
+                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                            </div>
+                            
+                            <h2 class="logout-title">ログアウト完了</h2>
+                            
+                            <p class="logout-message">
+                                DNCWARE Blockchain+ DID管理システムから<br>
+                                正常にログアウトしました。
+                            </p>
+                            
+                            <div class="d-grid gap-2">
+                                <a class="login-btn dnc-button dnc-button--primary dnc-button--block" href="/app">
+                                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                                    再ログイン
+                                </a>
+                            </div>
+                            
+                            <div class="footer-text">
+                                ご利用ありがとうございました
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ウォレットを開く</title>
+    <link rel="stylesheet" href="/dist/wallet-unlock.css">
+    <link rel="stylesheet" href="/dist/dnc-ui.css">
+</head>
+<body>
+    <main>
+        <div class="mark" aria-hidden="true">D</div>
+        <p class="eyebrow">DNCWARE WALLET</p>
+        <h1 id="screen-title">ウォレットを開く</h1>
+        <p id="status" class="status" aria-live="polite">解錠方法を確認しています</p>
+        <div id="actions" class="actions" hidden>
+            <button id="passkey" class="dnc-button dnc-button--primary dnc-button--block" type="button">パスキーで開く</button>
+            <button id="oidc" class="dnc-button dnc-button--block" type="button" hidden></button>
+        </div>
+        <div id="providers" class="providers" hidden></div>
+        <button id="cancel" class="dnc-button dnc-button--cancel cancel-action" type="button">キャンセル</button>
+    </main>
+    <dialog id="passkey-label-dialog" class="passkey-label-dialog" aria-labelledby="passkey-label-dialog-title">
+        <form id="passkey-label-form" method="dialog">
+            <h2 id="passkey-label-dialog-title">パスキー設定</h2>
+            <label class="passkey-label" for="passkey-label">
+                <span>パスキー名</span>
+                <input id="passkey-label" type="text" maxlength="64" autocomplete="off" required>
+            </label>
+            <div class="dialog-actions">
+                <button id="passkey-label-cancel" class="dnc-button dnc-button--cancel" type="button">キャンセル</button>
+                <button class="dnc-button dnc-button--primary" type="submit">設定</button>
+            </div>
+        </form>
+    </dialog>
+    <script type="module" src="/dist/wallet-unlock.mjs"></script>
+</body>
+</html>

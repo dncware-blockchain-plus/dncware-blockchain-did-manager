@@ -1,0 +1,105 @@
+# Copyright (c) 2025-2026 Toshiba Corporation.
+# This source code is licensed under the MIT license.
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+  postgres:
+    name: PostgreSQL integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start PostgreSQL
+        run: >-
+          docker run --detach --name postgres-test
+          --env POSTGRES_USER=postgres
+          --env POSTGRES_PASSWORD=postgres
+          --env POSTGRES_DB=postgres
+          --publish 5432:5432
+          postgres:16
+          -c max_prepared_transactions=10
+
+      - name: Wait for PostgreSQL
+        shell: bash
+        run: |
+          for attempt in {1..30}; do
+            if docker exec postgres-test pg_isready --username=postgres --dbname=postgres; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs postgres-test
+          exit 1
+
+      - name: Run PostgreSQL integration tests
+        env:
+          POSTGRES_TEST_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: npm run test:postgres
+
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14

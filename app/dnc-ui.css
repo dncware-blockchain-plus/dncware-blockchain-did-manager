@@ -1,0 +1,128 @@
+:root {
+    --dnc-brand: #51458f;
+    --dnc-brand-hover: #403671;
+    --dnc-primary: #e8e5f5;
+    --dnc-primary-hover: #d8d2ec;
+    --dnc-primary-border: #7565ad;
+    --dnc-primary-color: #403671;
+    --dnc-primary-hover-color: #33295f;
+    --dnc-danger: #8b3745;
+    --dnc-danger-hover: #702a36;
+    --dnc-danger-soft: #f8e9ec;
+    --dnc-control-border: #716b7d;
+    --dnc-button-text: #34313f;
+}
+
+.dnc-button {
+    --dnc-button-background: #e2e5eb;
+    --dnc-button-border: var(--dnc-control-border);
+    --dnc-button-color: var(--dnc-button-text);
+    --dnc-button-hover-background: #d2d7e0;
+    --dnc-button-hover-border: #5f596b;
+    --dnc-button-hover-color: #292631;
+    min-height: 44px;
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--dnc-button-border);
+    border-radius: 9px;
+    padding: 9px 18px;
+    color: var(--dnc-button-color);
+    background: var(--dnc-button-background);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(32, 27, 52, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.dnc-button--block {
+    width: 100%;
+}
+
+.dnc-button--primary {
+    --dnc-button-background: var(--dnc-primary);
+    --dnc-button-border: var(--dnc-primary-border);
+    --dnc-button-color: var(--dnc-primary-color);
+    --dnc-button-hover-background: var(--dnc-primary-hover);
+    --dnc-button-hover-border: var(--dnc-primary-border);
+    --dnc-button-hover-color: var(--dnc-primary-hover-color);
+}
+
+.dnc-button--cancel {
+    --dnc-button-background: #f0e8e9;
+    --dnc-button-border: #8a7b7f;
+    --dnc-button-color: #463b3e;
+    --dnc-button-hover-background: #e6dcde;
+    --dnc-button-hover-border: #6e5e62;
+    --dnc-button-hover-color: #33282b;
+}
+
+.dnc-button--danger {
+    --dnc-button-background: var(--dnc-danger-soft);
+    --dnc-button-border: var(--dnc-danger);
+    --dnc-button-color: #45383b;
+    --dnc-button-hover-background: #efd8dd;
+    --dnc-button-hover-border: #702a36;
+    --dnc-button-hover-color: #352a2d;
+}
+
+.dnc-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-1px);
+    color: var(--dnc-button-hover-color);
+    background: var(--dnc-button-hover-background);
+    border-color: var(--dnc-button-hover-border);
+    box-shadow: 0 5px 12px rgba(32, 27, 52, 0.14);
+    text-decoration: none;
+}
+
+.dnc-button:focus-visible {
+    outline: 3px solid var(--dnc-brand);
+    outline-offset: 2px;
+}
+
+.dnc-button:disabled,
+.dnc-button[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.dnc-icon-button {
+    min-width: 44px;
+    color: var(--dnc-button-text);
+    background: #ffffff;
+    cursor: pointer;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.dnc-icon-button:hover:not(:disabled) {
+    color: var(--dnc-brand);
+    background: #f2f0f8;
+}
+
+.dnc-icon-button:focus-visible {
+    position: relative;
+    z-index: 3;
+    outline: 3px solid var(--dnc-brand);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dnc-button {
+        transition: none;
+    }
+
+    .dnc-icon-button {
+        transition: none;
+    }
+
+    .dnc-button:hover:not(:disabled):not([aria-disabled="true"]) {
+        transform: none;
+    }
+}

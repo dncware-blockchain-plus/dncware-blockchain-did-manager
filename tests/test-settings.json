@@ -1,0 +1,16 @@
+{
+    "CHAIN_ID": "dncware-did-test-chain",
+    "DOMAIN": "test-domain",
+    "IDPS": {
+        "test-provider": {
+            "display_name": "テストIDでログイン",
+            "icon": "bi-person-circle",
+            "auto_create_uid": false
+        },
+        "entraid": {
+            "display_name": "Microsoft Entra IDでログイン",
+            "icon": "bi-microsoft",
+            "auto_create_uid": true
+        }
+    }
+}

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>iframe-client Test Application</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .test-result { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { margin: 5px; padding: 8px 16px; cursor: pointer; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+        .state-info { background: #e2e3e5; padding: 10px; margin: 10px 0; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>iframe-client Test Application</h1>
+    <div id="connection-status" class="state-info">接続ステータス: 初期化中...</div>
+    
+    <div class="test-section">
+        <h2>基本機能テスト</h2>
+        <button id="test-is-logged-in">is_logged_in テスト</button>
+        <button id="test-get-account">get_account テスト</button>
+        <button id="test-get-userinfo">get_userinfo テスト</button>
+        <div id="basic-results" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>ウォレット機能テスト</h2>
+        <button id="test-open-wallet">ウォレットオープン</button>
+        <button id="test-get-peers">ピア情報取得</button>
+        <button id="test-get-wallet">get_wallet テスト</button>
+        <button id="test-call">call テスト</button>
+        <div id="wallet-results" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>エラーハンドリングテスト</h2>
+        <button id="test-invalid-command">JavaScript エラーテスト</button>
+        <button id="test-connection-status">接続状態確認</button>
+        <button id="test-api-constraint">API制約エラーテスト</button>
+        <div id="error-results" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>パフォーマンステスト</h2>
+        <button id="test-concurrent-requests">並行リクエスト (5回)</button>
+        <button id="test-request-timing">リクエスト時間測定</button>
+        <div id="performance-results" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>デバッグ情報</h2>
+        <div id="debug-info" class="test-result">
+            <div><strong>User Agent:</strong> <span id="user-agent"></span></div>
+            <div><strong>Test Origin:</strong> <span id="test-origin"></span></div>
+            <div><strong>Wallet Frame URL:</strong> <span id="wallet-frame-url"></span></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import wallet_init from '/dist/wallet-client.mjs';
+        import * as api from '/dist/dncware-blockchain-browser-api.mjs';
+        
+        let wallet;
+        let connectionState = 'initializing';
+        const testOrigin = window.location.origin;
+        
+        // デバッグ情報の表示
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('test-origin').textContent = testOrigin;
+        document.getElementById('wallet-frame-url').textContent = testOrigin + '/wallet-frame';
+        
+        // 接続ステータスの更新
+        function updateConnectionStatus(status, details = '') {
+            connectionState = status;
+            const statusEl = document.getElementById('connection-status');
+            statusEl.textContent = `接続ステータス: ${status}${details ? ' - ' + details : ''}`;
+            statusEl.className = status === 'ready' ? 'state-info success' : 
+                                status === 'error' ? 'state-info error' : 'state-info';
+        }
+        
+        // 結果表示ヘルパー
+        function showResult(containerId, message, isError = false) {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = isError ? 'error' : 'success';
+            div.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${message}`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // ウォレット初期化
+        try {
+            updateConnectionStatus('connecting', 'wallet-client初期化中...');
+            wallet = await wallet_init(testOrigin);
+            updateConnectionStatus('ready', '接続完了');
+            showResult('basic-results', 'ウォレット初期化成功');
+        } catch (error) {
+            updateConnectionStatus('error', error.message);
+            showResult('basic-results', `ウォレット初期化失敗: ${error.message}`, true);
+        }
+        
+        // 基本機能テスト
+        document.getElementById('test-is-logged-in').onclick = async () => {
+            try {
+                const result = await wallet.is_logged_in();
+                showResult('basic-results', `is_logged_in: ${result}`);
+            } catch (error) {
+                showResult('basic-results', `is_logged_in エラー: ${error.message}`, true);
+            }
+        };
+        
+        document.getElementById('test-get-account').onclick = async () => {
+            try {
+                const result = await wallet.get_account();
+                showResult('basic-results', `get_account: <pre>${JSON.stringify(result, null, 2)}</pre>`);
+            } catch (error) {
+                showResult('basic-results', `get_account エラー: ${error.message}`, true);
+            }
+        };
+        
+        document.getElementById('test-get-userinfo').onclick = async () => {
+            try {
+                const result = await wallet.get_userinfo();
+                showResult('basic-results', `get_userinfo: <pre>${JSON.stringify(result, null, 2)}</pre>`);
+            } catch (error) {
+                showResult('basic-results', `get_userinfo エラー: ${error.message}`, true);
+            }
+        };
+        
+        // ウォレット機能テスト
+        document.getElementById('test-open-wallet').onclick = async () => {
+            try {
+                const result = await wallet.open();
+                showResult('wallet-results', `ウォレットオープン成功: <pre>${JSON.stringify(result, null, 2)}</pre>`);
+            } catch (error) {
+                showResult('wallet-results', `ウォレットオープン エラー: ${error.message}`, true);
+            }
+        };
+        
+        document.getElementById('test-get-peers').onclick = async () => {
+            try {
+                // wallet.call経由でピア情報を取得（存在する場合）
+                const result = await fetch('/get-peers', { method: 'POST' });
+                const data = await result.json();
+                showResult('wallet-results', `ピア情報: <pre>${JSON.stringify(data, null, 2)}</pre>`);
+            } catch (error) {
+                showResult('wallet-results', `ピア情報取得 エラー: ${error.message}`, true);
+            }
+        };
+        
+        document.getElementById('test-get-wallet').onclick = async () => {
+            try {
+                const result = await wallet.get_wallet();
+                // 結果がstringであることを確認
+                if (typeof result !== 'string') {
+                    showResult('wallet-results', 
+                        `get_wallet エラー: 返り値がstringではありません (type: ${typeof result})`, true);
+                    return;
+                }
+                
+                // JSONパースして表示（ただし長い場合は省略）
+                let parsed;
+                try {
+                    parsed = JSON.parse(result);
+                    const displayResult = JSON.stringify(parsed, null, 2);
+                    const truncated = displayResult.length > 500 
+                        ? displayResult.substring(0, 500) + '...(省略)' 
+                        : displayResult;
+                    showResult('wallet-results', 
+                        `get_wallet成功 (stringified wallet, ${result.length}文字): <pre>${truncated}</pre>`);
+                } catch (parseError) {
+                    showResult('wallet-results', 
+                        `get_wallet エラー: JSONパース失敗 - ${parseError.message}`, true);
+                    return;
+                }
+                
+                // api.parseUnlockedWalletFile()でパース可能か確認
+                try {
+                    const unlockedWallet = await api.parseUnlockedWalletFile(result);
+                    showResult('wallet-results', 
+                        `✓ api.parseUnlockedWalletFile() パース成功 - address: ${unlockedWallet.address}`);
+                } catch (apiParseError) {
+                    showResult('wallet-results', 
+                        `get_wallet エラー: api.parseUnlockedWalletFile() パース失敗 - ${apiParseError.message}`, true);
+                }
+            } catch (error) {
+                showResult('wallet-results', `get_wallet エラー: ${error.message}`, true);
+            }
+        };
+        
+        // call テスト
+        document.getElementById('test-call').onclick = async () => {
+            try {
+                const result = await wallet.call('c1query', { type: 'dashboard' });
+                showResult('wallet-results', `call成功: <pre>${JSON.stringify(result, null, 2)}</pre>`);
+            } catch (error) {
+                showResult('wallet-results', `call エラー: ${error.message}`, true);
+            }
+        };
+        
+        // エラーハンドリングテスト
+        document.getElementById('test-invalid-command').onclick = async () => {
+            try {
+                // 存在しないメソッドを呼び出してTypeErrorを発生させる
+                // これは実際のJavaScriptエラーハンドリングをテストする
+                await wallet.nonexistent_method();
+                showResult('error-results', '無効なコマンドが予期せず成功しました', true);
+            } catch (error) {
+                showResult('error-results', `予期されたエラー: ${error.message}`);
+            }
+        };
+        
+        document.getElementById('test-connection-status').onclick = async () => {
+            showResult('error-results', `現在の接続状態: ${connectionState}`);
+            
+            // is_logged_inを使って接続テスト
+            try {
+                const start = Date.now();
+                await wallet.is_logged_in();
+                const duration = Date.now() - start;
+                showResult('error-results', `接続テスト成功 (${duration}ms)`);
+            } catch (error) {
+                showResult('error-results', `接続テスト失敗: ${error.message}`, true);
+            }
+        };
+        
+        document.getElementById('test-api-constraint').onclick = async () => {
+            try {
+                // wallet.open()なしでget_userinfoを呼び出してAPI制約エラーをテスト
+                const result = await wallet.get_userinfo();
+                showResult('error-results', `API制約テスト: 予期しない成功 - ${JSON.stringify(result)}`, true);
+            } catch (error) {
+                showResult('error-results', `API制約エラー (期待される): ${error.message}`);
+            }
+        };
+        
+        // パフォーマンステスト
+        document.getElementById('test-concurrent-requests').onclick = async () => {
+            try {
+                showResult('performance-results', '並行リクエスト開始...');
+                const start = Date.now();
+                
+                const promises = [];
+                for (let i = 0; i < 5; i++) {
+                    promises.push(wallet.is_logged_in());
+                }
+                
+                const results = await Promise.all(promises);
+                const duration = Date.now() - start;
+                
+                showResult('performance-results', 
+                    `並行リクエスト完了 (${duration}ms): [${results.join(', ')}]`);
+            } catch (error) {
+                showResult('performance-results', `並行リクエスト エラー: ${error.message}`, true);
+            }
+        };
+        
+        document.getElementById('test-request-timing').onclick = async () => {
+            const times = [];
+            for (let i = 0; i < 10; i++) {
+                try {
+                    const start = Date.now();
+                    await wallet.is_logged_in();
+                    times.push(Date.now() - start);
+                } catch (error) {
+                    showResult('performance-results', `リクエスト${i+1} エラー: ${error.message}`, true);
+                    return;
+                }
+            }
+            
+            const avg = times.reduce((a, b) => a + b, 0) / times.length;
+            const min = Math.min(...times);
+            const max = Math.max(...times);
+            
+            showResult('performance-results', 
+                `10回のリクエスト時間 - 平均: ${avg.toFixed(1)}ms, 最小: ${min}ms, 最大: ${max}ms`);
+        };
+        
+        // 自動初期化テスト
+        (async () => {
+            if (wallet) {
+                showResult('basic-results', '自動テスト: ログイン状態確認開始');
+                try {
+                    const isLoggedIn = await wallet.is_logged_in();
+                    showResult('basic-results', `自動テスト: is_logged_in = ${isLoggedIn}`);
+                } catch (error) {
+                    showResult('basic-results', `自動テスト失敗: ${error.message}`, true);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+*.swp
+node_modules
+test-results
+playwright-report
+coverage
+server/settings.json
+server/peerscnf.json

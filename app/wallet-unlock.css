@@ -1,0 +1,172 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    --dnc-brand: #51458f;
+    --dnc-brand-hover: #403671;
+    --dnc-brand-soft: #f2f0f8;
+    --dnc-brand-border: #c9c3dc;
+    --dnc-indigo: #405b91;
+    --dnc-indigo-soft: #edf1f8;
+    --dnc-danger: #8b3745;
+    --dnc-danger-soft: #f8e9ec;
+    --dnc-text: #212529;
+    --dnc-muted: #5f6368;
+    --dnc-surface: #ffffff;
+    --dnc-surface-subtle: #f8f7fa;
+    --dnc-border: #e2dfe8;
+    --dnc-control-border: #716b7d;
+    color: var(--dnc-text);
+    background: #667eea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+main {
+    width: min(100% - 32px, 430px);
+    padding: 40px 36px 28px;
+    background: rgba(250, 249, 252, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    box-shadow: 0 18px 48px rgba(32, 27, 52, 0.16);
+}
+
+.mark {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 22px;
+    border-radius: 12px;
+    background: var(--dnc-indigo-soft);
+    color: var(--dnc-indigo);
+    font: 700 24px/1 "Segoe UI", sans-serif;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: var(--dnc-brand);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+h1 {
+    margin: 0;
+    color: var(--dnc-brand);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.status {
+    min-height: 48px;
+    margin: 20px 0 24px;
+    color: var(--dnc-muted);
+    line-height: 1.7;
+}
+
+.status.error {
+    padding: 12px 14px;
+    border-inline-start: 4px solid var(--dnc-danger);
+    border-radius: 9px;
+    color: var(--dnc-text);
+    background: var(--dnc-danger-soft);
+}
+
+.status.error::before {
+    content: "エラー";
+    display: block;
+    margin-bottom: 4px;
+    color: #45383b;
+    font-weight: 700;
+}
+
+.passkey-label-dialog {
+    width: min(100% - 32px, 360px);
+    margin: auto;
+    border: 1px solid var(--dnc-border);
+    border-radius: 12px;
+    padding: 0;
+    color: var(--dnc-text);
+    background: var(--dnc-surface);
+    box-shadow: 0 18px 48px rgba(32, 27, 52, 0.22);
+}
+
+.passkey-label-dialog::backdrop {
+    background: rgba(33, 37, 41, 0.45);
+}
+
+.passkey-label-dialog form {
+    display: grid;
+    gap: 20px;
+    padding: 24px;
+}
+
+.passkey-label-dialog h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.passkey-label {
+    display: grid;
+    gap: 6px;
+    color: #453f4c;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.passkey-label input {
+    min-height: 44px;
+    width: 100%;
+    border: 1px solid var(--dnc-control-border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: var(--dnc-text);
+    font: inherit;
+    text-align: start;
+}
+
+.passkey-label input:focus {
+    border-color: var(--dnc-brand);
+    outline: 3px solid rgba(81, 69, 143, 0.35);
+    outline-offset: 2px;
+}
+
+.dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.actions, .providers {
+    display: grid;
+    gap: 12px;
+}
+
+.actions:not([hidden]) + .providers:not([hidden]) {
+    margin-top: 12px;
+}
+
+[hidden] { display: none !important; }
+
+.cancel-action {
+    margin-top: 22px;
+}
+
+@media (max-width: 480px) {
+    body { place-items: stretch; }
+    main {
+        width: 100%;
+        min-height: 100vh;
+        padding: 32px 24px;
+        border-radius: 0;
+    }
+}
